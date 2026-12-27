@@ -49,6 +49,18 @@ Agente e skills do [Antigravity](.agents/skills/inmet-alertas/SKILL.md) para con
   - `session-context` ([`session_context.py`](.agents/hooks/session_context.py)): informa a branch atual e lembra a política do repositório ao iniciar a sessão.
 - **Plugin MCP ([`inmet-alertas-kit`](.agents/plugins/inmet-alertas-kit/README.md)):** empacota o servidor MCP stdio [`inmet_mcp_server.py`](.agents/plugins/inmet-alertas-kit/mcp/inmet_mcp_server.py) (`inmet_list_sources`, `inmet_check_feed` e `inmet_self_test`). Vem desativado por padrão (`"disabled": true` em [`plugin.json`](.agents/plugins/inmet-alertas-kit/plugin.json)) e pode ser ativado pela UI de **Plugins** ou com `agy plugin enable inmet-alertas-kit`.
 
+### CI/CD: validação, SonarCloud e proteção de `main`
+
+O workflow [`.github/workflows/ci-review.yml`](.github/workflows/ci-review.yml) valida cada push em `staging` e cada Pull Request destinado a `main`. Ele executa o validador existente do repositório — sintaxe Python/JSON, links Markdown, autotestes offline e ausência de `__pycache__` — e analisa os arquivos em `.agents` no SonarCloud. O Quality Gate precisa passar antes do merge. Não há aprovação humana obrigatória; o SonarCloud verifica defeitos, vulnerabilidades e manutenibilidade, não substituindo uma revisão semântica humana.
+
+Para ativar a análise:
+
+1. Vincule este repositório a um projeto no SonarCloud.
+2. Em **Settings → Secrets and variables → Actions**, crie o secret `SONAR_TOKEN` e as variáveis `SONAR_ORGANIZATION` e `SONAR_PROJECT_KEY` com os valores do projeto.
+3. Em **Settings → Rules → Rulesets**, crie um ruleset ativo para a branch `main`, exija Pull Requests e os checks `Branch policy`, `Repository validation` e `SonarCloud Quality Gate`. Não exija aprovações humanas, não adicione exceções de bypass e aplique também a administradores.
+
+O job `Branch policy` falha se um PR para `main` não vier da branch `staging` deste repositório. O workflow, sozinho, não impede push direto: o ruleset é necessário para tornar obrigatório o fluxo por Pull Request e bloquear atualizações diretas em `main`. A configuração do ruleset requer permissão administrativa no GitHub.
+
 ### Validação rápida
 
 ```bash
