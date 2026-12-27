@@ -1,24 +1,58 @@
 # inmet-alertas-agent
 
-Agente e skill do [Antigravity](.agents/skills/inmet-alertas/SKILL.md) para consultar, validar e consumir avisos meteorológicos oficiais do **Instituto Nacional de Meteorologia (INMET)** — fonte oficial: <https://avisos.inmet.gov.br/> — e orientar o design e a implementação de aplicações multidispositivo (**iOS**, **Android**, **Apple Watch** e **Web**). @inmet 
+Agente e skills do [Antigravity](.agents/skills/inmet-alertas/SKILL.md) para consultar, validar e consumir avisos meteorológicos oficiais do **Instituto Nacional de Meteorologia (INMET)**, vinculado ao **Ministério da Agricultura e Pecuária (MAPA)** — fonte oficial: <https://avisos.inmet.gov.br/> — e orientar o design e a implementação de aplicações multidispositivo (**iOS**, **Android**, **Apple Watch** e **Web**).
 
-> **Estado atual:** este repositório contém a skill `inmet-alertas`, suas referências técnicas e um inspetor CLI em Python (stdlib). O backend/BFF e os aplicativos clientes (iOS, Android, Apple Watch e Web) ainda não estão implementados neste repositório.
+> **Estado atual:** este repositório reúne as regras do projeto ([`AGENTS.md`](AGENTS.md)), as skills `inmet-alertas` e `inmet-validacao-pr`, hooks de ciclo de vida, o plugin MCP `inmet-alertas-kit` (opt-in), scripts CLI em Python (stdlib) e a documentação de referências ([`REFERENCES.md`](REFERENCES.md)). O backend/BFF e os aplicativos clientes (iOS, Android, Apple Watch e Web) ainda não estão implementados neste repositório.
 
 ## Estrutura do repositório
 
 ```text
 .
 ├── .agents/
+│   ├── hooks.json                                    # Registro dos hooks do workspace
+│   ├── hooks/
+│   │   ├── guard_main_branch.py                      # Bloqueia commits/pushes diretos em main/master
+│   │   └── session_context.py                        # Lembrete da branch e validação no início da sessão
+│   ├── plugins/
+│   │   └── inmet-alertas-kit/
+│   │       ├── plugin.json                           # Manifesto nativo (opt-in: disabled: true)
+│   │       ├── mcp_config.json                       # Configuração do servidor MCP stdio
+│   │       ├── mcp/
+│   │       │   └── inmet_mcp_server.py               # Servidor MCP mínimo em Python (stdlib)
+│   │       └── README.md                             # Como ativar e exportar o plugin
 │   └── skills/
-│       └── inmet-alertas/
-│           ├── SKILL.md                              # Instruções principais e regras da skill
-│           ├── references/
-│           │   ├── fontes-inmet.md                   # Endpoints, severidades, fenômenos e cuidados
-│           │   └── arquitetura-multidevice.md        # Modelo canônico, BFF e diretrizes por plataforma
+│       ├── inmet-alertas/
+│       │   ├── SKILL.md                              # Instruções principais e regras da skill
+│       │   ├── references/
+│       │   │   ├── fontes-inmet.md                   # Endpoints, severidades, fenômenos e cuidados
+│       │   │   └── arquitetura-multidevice.md        # Modelo canônico, BFF e diretrizes por plataforma
+│       │   └── scripts/
+│       │       └── check_inmet.py                    # Inspetor CLI em Python (apenas stdlib)
+│       └── inmet-validacao-pr/
+│           ├── SKILL.md                              # Fluxo de validação e PR (staging → main)
 │           └── scripts/
-│               └── check_inmet.py                    # Inspetor CLI em Python (apenas stdlib)
+│               └── validate_repo.py                  # Validador de JSONs, Python, links e self-tests
+├── AGENTS.md                                         # Regras permanentes do repositório
 ├── LICENSE                                           # Licença MIT
-└── README.md
+├── README.md
+└── REFERENCES.md                                     # Fontes oficiais, APIs e repositórios de referência
+```
+
+## Customizações do Antigravity e fluxo Git
+
+- **Regras ([`AGENTS.md`](AGENTS.md)):** define o uso obrigatório apenas da branch **`staging`** para commits e Pull Requests direcionados a `main`, integridade dos alertas, idioma pt-BR e validação mínima antes de PR.
+- **Skills:**
+  - [`inmet-alertas`](.agents/skills/inmet-alertas/SKILL.md): consulta, validação e consumo de avisos do INMET e design de apps multidispositivo (Web, iOS, Android e Apple Watch).
+  - [`inmet-validacao-pr`](.agents/skills/inmet-validacao-pr/SKILL.md): checklist de revisão e execução do validador automático ([`validate_repo.py`](.agents/skills/inmet-validacao-pr/scripts/validate_repo.py)) antes de enviar PR de `staging` → `main`.
+- **Hooks ([`.agents/hooks.json`](.agents/hooks.json)):**
+  - `protect-main-branch` ([`guard_main_branch.py`](.agents/hooks/guard_main_branch.py)): bloqueia commits e pushes diretos em `main`/`master`.
+  - `session-context` ([`session_context.py`](.agents/hooks/session_context.py)): informa a branch atual e lembra a política do repositório ao iniciar a sessão.
+- **Plugin MCP ([`inmet-alertas-kit`](.agents/plugins/inmet-alertas-kit/README.md)):** empacota o servidor MCP stdio [`inmet_mcp_server.py`](.agents/plugins/inmet-alertas-kit/mcp/inmet_mcp_server.py) (`inmet_list_sources`, `inmet_check_feed` e `inmet_self_test`). Vem desativado por padrão (`"disabled": true` em [`plugin.json`](.agents/plugins/inmet-alertas-kit/plugin.json)) e pode ser ativado pela UI de **Plugins** ou com `agy plugin enable inmet-alertas-kit`.
+
+### Validação rápida
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -B .agents/skills/inmet-validacao-pr/scripts/validate_repo.py
 ```
 
 ## Usando a skill `inmet-alertas`
@@ -48,7 +82,7 @@ Em caso de erro HTTP, falha de rede ou mudança inesperada no formato da respost
 
 ## Fontes oficiais e severidade
 
-Detalhes completos em [`references/fontes-inmet.md`](.agents/skills/inmet-alertas/references/fontes-inmet.md).
+Detalhes completos em [`references/fontes-inmet.md`](.agents/skills/inmet-alertas/references/fontes-inmet.md) e no catálogo geral de fontes, APIs e repositórios em [`REFERENCES.md`](REFERENCES.md).
 
 | Recurso | Endpoint | Formato | Observação |
 | :--- | :--- | :--- | :--- |
@@ -81,7 +115,9 @@ O guia completo está em [`references/arquitetura-multidevice.md`](.agents/skill
 
 ## Atribuição e emergência
 
-Os dados meteorológicos pertencem ao **INMET — Instituto Nacional de Meteorologia** (<https://avisos.inmet.gov.br/>), com reprodução sujeita à citação da fonte. Este projeto é independente e não substitui comunicações oficiais.
+Os dados meteorológicos pertencem ao **INMET — Instituto Nacional de Meteorologia**, vinculado ao **Ministério da Agricultura e Pecuária (MAPA)** (<https://avisos.inmet.gov.br/>), com reprodução sujeita à citação da fonte. Este projeto é independente e **não possui vínculo oficial** com o INMET/MAPA nem com o Ministério da Gestão e da Inovação em Serviços Públicos (MGI — [`@gestaogovbr`](https://github.com/gestaogovbr)), e não substitui comunicações oficiais.
+
+Para todas as fontes, APIs e repositórios consultados, veja [`REFERENCES.md`](REFERENCES.md).
 
 Em situações de emergência:
 - **Defesa Civil:** ligue **199** (para alertas por SMS, envie o CEP para **40199**).
