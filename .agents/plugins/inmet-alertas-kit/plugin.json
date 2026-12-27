@@ -1,0 +1,13 @@
+{
+  "name": "inmet-alertas-kit",
+  "author": {
+    "name": "Gustavo Santos",
+    "url": "https://github.com/zshgustavo"
+  },
+  "homepage": "https://avisos.inmet.gov.br/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zshgustavo/inmet-alertas-agent"
+  },
+  "disabled": true
+}
