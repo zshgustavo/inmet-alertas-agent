@@ -1,6 +1,6 @@
 # inmet-alertas-agent
 
-Agente e skill do [Antigravity](.agents/skills/inmet-alertas/SKILL.md) para consultar, validar e consumir avisos meteorológicos oficiais do **Instituto Nacional de Meteorologia (INMET)** — fonte oficial: <https://avisos.inmet.gov.br/> — e orientar o design e a implementação de aplicações multidispositivo (**iOS**, **Android**, **Apple Watch** e **Web**).
+Agente e skill do [Antigravity](.agents/skills/inmet-alertas/SKILL.md) para consultar, validar e consumir avisos meteorológicos oficiais do **Instituto Nacional de Meteorologia (INMET)** — fonte oficial: <https://avisos.inmet.gov.br/> — e orientar o design e a implementação de aplicações multidispositivo (**iOS**, **Android**, **Apple Watch** e **Web**). @inmet 
 
 > **Estado atual:** este repositório contém a skill `inmet-alertas`, suas referências técnicas e um inspetor CLI em Python (stdlib). O backend/BFF e os aplicativos clientes (iOS, Android, Apple Watch e Web) ainda não estão implementados neste repositório.
 
