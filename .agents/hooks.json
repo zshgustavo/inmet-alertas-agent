@@ -1,0 +1,27 @@
+{
+  "protect-main-branch": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B ./hooks/guard_main_branch.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "session-context": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -B ./hooks/session_context.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

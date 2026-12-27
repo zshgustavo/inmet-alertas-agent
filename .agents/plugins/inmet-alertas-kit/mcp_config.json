@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "inmet-alertas": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "exec python3 -B \"${PLUGIN_ROOT:-.}/mcp/inmet_mcp_server.py\""
+      ],
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    }
+  }
+}
