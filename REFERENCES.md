@@ -67,6 +67,9 @@ Este documento reúne as fontes oficiais, APIs, repositórios, issues e referên
 
 | Referência | URL | Conteúdo utilizado |
 | :--- | :--- | :--- |
+| **SonarQube Cloud — Análise com GitHub Actions** | <https://docs.sonarsource.com/sonarqube-cloud/advanced-setup/ci-based-analysis/github-actions/> | Documentação do SonarQube Cloud (serviço de terceiros, anteriormente SonarCloud) para análise de código em workflows do GitHub Actions. |
+| **SonarSource — SonarQube Scan Action** | <https://github.com/SonarSource/sonarqube-scan-action> | Action de terceiros mantida pela SonarSource para executar o scanner no GitHub Actions. |
+| **GitHub — Sobre rulesets** | <https://docs.github.com/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets> | Documentação oficial sobre rulesets, checks obrigatórios e regras de atualização de branches. |
 | **Wikipédia — Instituto Nacional de Meteorologia** | <https://pt.wikipedia.org/wiki/Instituto_Nacional_de_Meteorologia> | Contexto institucional sobre o INMET (vinculação ao MAPA), sistema Alert-AS, uso do formato CAP (OMM) e descrições gerais dos níveis de severidade. |
 | **Milton Ribeiro — Dados e código** | <https://miltonribeiro.eng.br/dados-e-codigo/> ([EN](https://miltonribeiro.eng.br/en/data-and-code/)) | Citação pública de `apiprevmet3.inmet.gov.br/avisos/ativos` e `portal.inmet.gov.br/dadoshistoricos`, além da ressalva sobre dados brutos de estações automáticas. |
 | **Antigravity — Guia interno de customizações (`agy-customizations`)** | Documentação embutida do Antigravity | Estrutura de diretórios e boas práticas de `SKILL.md` (frontmatter, progressive disclosure, `references/` e `scripts/`) usadas para construir [`.agents/skills/inmet-alertas/`](.agents/skills/inmet-alertas/SKILL.md). |
