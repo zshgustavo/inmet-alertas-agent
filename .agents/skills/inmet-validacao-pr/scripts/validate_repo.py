@@ -23,6 +23,7 @@ SELF_TEST_SCRIPTS = [
     ".agents/skills/inmet-alertas/scripts/check_inmet.py",
     ".agents/hooks/guard_main_branch.py",
     ".agents/plugins/inmet-alertas-kit/mcp/inmet_mcp_server.py",
+    "apps/coletor-calor/coletor_calor.py",
 ]
 
 
