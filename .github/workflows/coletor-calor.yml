@@ -1,0 +1,86 @@
+name: Coletor periódico de alertas de calor (INMET)
+
+on:
+  schedule:
+    # A cada 30 minutos (UTC). O GitHub Actions pode atrasar alguns minutos em horários de pico.
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coletor-calor
+  cancel-in-progress: false
+
+env:
+  DATA_BRANCH: dados-calor
+  DATA_DIR: dados-alertas-calor
+
+jobs:
+  coletar:
+    name: Coletar e registrar alertas de calor
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout do código (branch padrão)
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Checkout da branch de dados (órfã se ainda não existir)
+        shell: bash
+        working-directory: repo
+        run: |
+          if git ls-remote --exit-code --heads origin "${DATA_BRANCH}" >/dev/null 2>&1; then
+            git fetch origin "${DATA_BRANCH}"
+            git worktree add "../${DATA_DIR}" "origin/${DATA_BRANCH}"
+            git -C "../${DATA_DIR}" checkout -B "${DATA_BRANCH}" "origin/${DATA_BRANCH}"
+          else
+            git worktree add --detach "../${DATA_DIR}"
+            git -C "../${DATA_DIR}" checkout --orphan "${DATA_BRANCH}"
+            git -C "../${DATA_DIR}" rm -rf . >/dev/null 2>&1 || true
+          fi
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Executar coletor de alertas de calor
+        id: coletor
+        shell: bash
+        run: |
+          set +e
+          PYTHONDONTWRITEBYTECODE=1 python3 repo/apps/coletor-calor/coletor_calor.py \
+            --once \
+            --data-dir "${DATA_DIR}"
+          rc=$?
+          echo "exit_code=${rc}" >> "${GITHUB_OUTPUT}"
+          exit 0
+
+      - name: Commitar registros na branch de dados
+        shell: bash
+        working-directory: ${{ env.DATA_DIR }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração para commitar."
+            exit 0
+          fi
+          if [ "${{ steps.coletor.outputs.exit_code }}" = "0" ]; then
+            MSG="chore(dados): atualiza alertas de calor do INMET"
+          else
+            MSG="chore(dados): registra falha de coleta (stale) do INMET"
+          fi
+          git commit -m "${MSG}"
+          git push origin "${DATA_BRANCH}"
+
+      - name: Falhar job se a coleta falhou (mantendo o log commitado)
+        if: steps.coletor.outputs.exit_code != '0'
+        shell: bash
+        run: |
+          echo "::error::Coleta do INMET falhou (exit ${{ steps.coletor.outputs.exit_code }}). Estado marcado como stale sem renovar o último snapshot válido."
+          exit "${{ steps.coletor.outputs.exit_code }}"
